@@ -1,113 +1,183 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import CampaignCard from './components/CampaignCard'
 import CreateCampaignForm from './components/CreateCampaignForm'
 import DonateModal from './components/DonateModal'
 import Footer from './components/Footer'
+import './index.css' // ✅ make sure this line is here for Tailwind + gradient styles
 
-export default function App() {
-  const [campaigns, setCampaigns] = useState(() => {
-    const saved = localStorage.getItem('campaigns')
-    return saved ? JSON.parse(saved) : [
-      {
-        id: 1,
-        title: "Revolutionary Solar Water Purifier",
-        description: "Clean water for everyone using solar technology. Help us bring safe drinking water to remote communities.",
-        goal: 50000,
-        funded: 32500,
-        imageUrl: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80",
-        creator: "EcoTech Solutions"
-      },
-      {
-        id: 2,
-        title: "Smart Urban Garden Kit",
-        description: "Grow fresh vegetables in your apartment with our AI-powered hydroponic system.",
-        goal: 25000,
-        funded: 18750,
-        imageUrl: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80",
-        creator: "GreenSpace Innovations"
-      },
-      {
-        id: 3,
-        title: "Educational VR for Kids",
-        description: "Immersive learning experiences that make education fun and engaging for children worldwide.",
-        goal: 75000,
-        funded: 45000,
-        imageUrl: "https://images.unsplash.com/photo-1592478411213-6153e4ebc696?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80",
-        creator: "FutureLearn VR"
-      }
-    ]
-  })
+const initialCampaigns = [
+  {
+    id: 1,
+    title: "Clean Water for Rural Communities",
+    description: "Bringing clean, safe drinking water to remote villages in need.",
+    image: "https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=400&h=250&fit=crop",
+    goal: 50000,
+    funded: 32500,
+    creator: "WaterAid Foundation"
+  },
+  {
+    id: 2,
+    title: "Solar Power Education Initiative",
+    description: "Teaching renewable energy skills to underserved communities.",
+    image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=400&h=250&fit=crop",
+    goal: 25000,
+    funded: 18750,
+    creator: "Green Future Org"
+  },
+  {
+    id: 3,
+    title: "Mobile Library for Children",
+    description: "Bringing books and learning resources to remote areas.",
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=250&fit=crop",
+    goal: 15000,
+    funded: 8200,
+    creator: "Books for All"
+  }
+]
 
-  const [showCreateModal, setShowCreateModal] = useState(false)
+function App() {
+  const [campaigns, setCampaigns] = useState([])
+  const [showCreateForm, setShowCreateForm] = useState(false)
   const [showDonateModal, setShowDonateModal] = useState(false)
-  const [currentCampaign, setCurrentCampaign] = useState(null)
+  const [selectedCampaign, setSelectedCampaign] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
+  const [toast, setToast] = useState('')
 
   useEffect(() => {
-    localStorage.setItem('campaigns', JSON.stringify(campaigns))
-  }, [campaigns])
+    const saved = localStorage.getItem('campaigns')
+    if (saved) {
+      setCampaigns(JSON.parse(saved))
+    } else {
+      setCampaigns(initialCampaigns)
+      localStorage.setItem('campaigns', JSON.stringify(initialCampaigns))
+    }
+  }, [])
 
-  function addCampaign(newCampaign) {
-    setCampaigns([newCampaign, ...campaigns])
+  const addCampaign = (campaign) => {
+    const newCampaign = {
+      ...campaign,
+      id: Date.now(),
+      funded: 0
+    }
+    const updated = [...campaigns, newCampaign]
+    setCampaigns(updated)
+    localStorage.setItem('campaigns', JSON.stringify(updated))
+    setShowCreateForm(false)
   }
 
-  function openDonateModal(campaign) {
-    setCurrentCampaign(campaign)
+  const handleDonate = (campaignId, amount) => {
+    const updated = campaigns.map(campaign =>
+      campaign.id === campaignId
+        ? { ...campaign, funded: campaign.funded + amount }
+        : campaign
+    )
+    setCampaigns(updated)
+    localStorage.setItem('campaigns', JSON.stringify(updated))
+    setShowDonateModal(false)
+    setToast('Thank you for your donation 💖')
+    setTimeout(() => setToast(''), 3000)
+  }
+
+  const openDonateModal = (campaign) => {
+    setSelectedCampaign(campaign)
     setShowDonateModal(true)
   }
 
-  function donate(amount) {
-    setCampaigns(campaigns.map(c => {
-      if (c.id === currentCampaign.id) {
-        return { ...c, funded: (c.funded || 0) + amount }
-      }
-      return c
-    }))
-    setShowDonateModal(false)
-    setCurrentCampaign(null)
-  }
-
-  const filteredCampaigns = campaigns.filter(c =>
-    c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.description.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredCampaigns = campaigns.filter(campaign =>
+    campaign.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    campaign.description.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-indigo-50 via-pinkPastel to-lavender font-poppins">
-      <Header onCreate={() => setShowCreateModal(true)} />
-      <Hero onCreate={() => setShowCreateModal(true)} onExplore={() => window.scrollTo({ top: 600, behavior: 'smooth' })} />
-      
-      <section className="px-6 py-16 max-w-7xl mx-auto w-full">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-indigoSoft mb-4">Featured Campaigns</h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">Discover amazing projects from creators around the world and help bring their ideas to life.</p>
-        </div>
-        
-        <input
-          type="text"
-          placeholder="Search campaigns..."
-          value={searchTerm}
-          onChange={e => setSearchTerm(e.target.value)}
-          className="w-full max-w-md mx-auto block p-3 mb-8 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition shadow-sm"
-        />
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredCampaigns.length > 0 ? (
-            filteredCampaigns.map(c => (
-              <CampaignCard key={c.id} campaign={c} onDonate={() => openDonateModal(c)} />
-            ))
-          ) : (
-            <p className="col-span-full text-center text-gray-500 py-12">No campaigns found. Try a different search term.</p>
-          )}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+      {/* ✅ Your animated header with "Start a Campaign" */}
+      <Header onCreateClick={() => setShowCreateForm(true)} />
+
+      {/* ✅ Hero section */}
+      <Hero onCreateClick={() => setShowCreateForm(true)} />
+
+      {/* ✅ Search + Campaigns */}
+      <section className="py-12 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold gradient-text mb-4">Featured Campaigns</h2>
+            <p className="text-gray-600 mb-6">Discover amazing projects that need your support</p>
+            <div className="max-w-md mx-auto">
+              <input
+                type="text"
+                placeholder="Search campaigns..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent shadow-sm"
+              />
+            </div>
+          </div>
+
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            {filteredCampaigns.map((campaign, index) => (
+              <motion.div
+                key={campaign.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+              >
+                <CampaignCard
+                  campaign={campaign}
+                  onDonate={() => openDonateModal(campaign)}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
-      {showCreateModal && <CreateCampaignForm onClose={() => setShowCreateModal(false)} onCreate={addCampaign} />}
-      {showDonateModal && <DonateModal campaign={currentCampaign} onClose={() => setShowDonateModal(false)} onDonate={donate} />}
-      
+      {/* ✅ Footer */}
       <Footer />
+
+      {/* ✅ Create Campaign Modal */}
+      <AnimatePresence>
+        {showCreateForm && (
+          <CreateCampaignForm
+            onClose={() => setShowCreateForm(false)}
+            onSubmit={addCampaign}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ✅ Donate Modal */}
+      <AnimatePresence>
+        {showDonateModal && selectedCampaign && (
+          <DonateModal
+            campaign={selectedCampaign}
+            onClose={() => setShowDonateModal(false)}
+            onDonate={handleDonate}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ✅ Toast message */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 50 }}
+            className="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-2xl shadow-lg z-50"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
+
+export default App

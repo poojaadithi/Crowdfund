@@ -1,50 +1,80 @@
-import React from 'react'
 import { motion } from 'framer-motion'
 
-export default function CampaignCard({ campaign, onDonate }) {
-  const progress = Math.min(((campaign.funded || 0) / campaign.goal) * 100, 100)
+const CampaignCard = ({ campaign, onDonate }) => {
+  const progress = Math.min((campaign.funded / campaign.goal) * 100, 100)
+  
+  const handleShare = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: campaign.title,
+        text: campaign.description,
+        url: window.location.href,
+      })
+    } else {
+      navigator.clipboard.writeText(window.location.href)
+      alert('Link copied to clipboard!')
+    }
+  }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.05, boxShadow: '0 10px 20px rgba(219, 39, 119, 0.4)' }}
-      transition={{ duration: 0.3 }}
-      className="bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col"
+      className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300"
+      whileHover={{ y: -5 }}
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5 }}
     >
-      <img src={campaign.imageUrl} alt={campaign.title} className="h-48 w-full object-cover" />
-      <div className="p-5 flex flex-col flex-grow">
-        <h3 className="text-indigoSoft font-bold text-xl mb-2">{campaign.title}</h3>
-        <p className="text-gray-600 flex-grow">{campaign.description}</p>
-
-        <div className="mt-4">
-          <div className="w-full h-3 bg-indigo-200 rounded-full overflow-hidden">
-            <div
-              className="h-3 bg-gradient-to-r from-indigo-600 to-pink-400 rounded-full transition-all"
-              style={{ width: `${progress}%` }}
-            ></div>
+      <div className="relative overflow-hidden">
+        <img
+          src={campaign.image}
+          alt={campaign.title}
+          className="w-full h-48 object-cover transition-transform duration-300 hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+      </div>
+      
+      <div className="p-6">
+        <h3 className="text-xl font-semibold text-gray-800 mb-2">{campaign.title}</h3>
+        <p className="text-gray-600 mb-4 line-clamp-2">{campaign.description}</p>
+        <p className="text-sm text-gray-500 mb-4">by {campaign.creator}</p>
+        
+        <div className="mb-4">
+          <div className="flex justify-between text-sm text-gray-600 mb-2">
+            <span>${campaign.funded.toLocaleString()} raised</span>
+            <span>${campaign.goal.toLocaleString()} goal</span>
           </div>
-          <div className="flex justify-between mt-1 text-sm text-indigoSoft">
-            <span>Raised: ${campaign.funded || 0}</span>
-            <span>Goal: ${campaign.goal}</span>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <motion.div
+              className="gradient-bg h-2 rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 1, delay: 0.5 }}
+            />
           </div>
+          <div className="text-sm text-gray-500 mt-1">{progress.toFixed(1)}% funded</div>
         </div>
-
-        <div className="mt-5 flex space-x-3">
-          <button
+        
+        <div className="flex gap-3">
+          <motion.button
             onClick={onDonate}
-            className="flex-grow bg-gradient-to-r from-indigo-600 to-pink-400 text-white rounded-2xl py-2 shadow-md hover:shadow-pink-400 hover:scale-105 transition"
+            className="flex-1 gradient-bg text-white py-2 px-4 rounded-xl font-medium hover:shadow-lg transition-all duration-300"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
           >
             Donate
-          </button>
-          <button
-            onClick={() => navigator.share ? navigator.share({ title: campaign.title, url: window.location.href }) : alert('Share not supported')}
-            className="flex-grow border border-indigoSoft text-indigoSoft rounded-2xl py-2 hover:bg-indigo-50 transition"
+          </motion.button>
+          <motion.button
+            onClick={handleShare}
+            className="px-4 py-2 border border-gray-300 rounded-xl text-gray-600 hover:bg-gray-50 transition-all duration-300"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
           >
             Share
-          </button>
+          </motion.button>
         </div>
       </div>
     </motion.div>
   )
 }
+
+export default CampaignCard

@@ -1,29 +1,38 @@
-import React from 'react'
+import { motion } from 'framer-motion'
 
-export default function Header({ onCreate }) {
+const Header = ({ onCreateClick }) => {
   return (
-    <header className="bg-white shadow-lg sticky top-0 z-30">
-      <nav className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-tr from-indigo-500 to-pink-400 rounded-full flex items-center justify-center text-white font-bold text-xl select-none">
-            CF
+    <motion.header 
+      className="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-40"
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.6 }}
+    >
+      <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="flex items-center space-x-2">
+          <div className="w-10 h-10 rounded-full gradient-bg flex items-center justify-center">
+            <span className="text-white font-bold text-lg">CF</span>
           </div>
-          <h1 className="font-bold text-indigoSoft text-xl">CrowdFund</h1>
+          <span className="text-xl font-bold gradient-text">CrowdFund</span>
         </div>
-
-        <ul className="flex space-x-8 text-indigoSoft font-semibold">
-          <li><button onClick={() => window.scrollTo({ top: 600, behavior: 'smooth' })} className="hover:text-indigo-600 transition">Explore</button></li>
-          <li><button onClick={onCreate} className="hover:text-indigo-600 transition">Create</button></li>
-          <li><a href="#about" className="hover:text-indigo-600 transition">About</a></li>
-        </ul>
-
-        <button
-          onClick={onCreate}
-          className="bg-gradient-to-r from-indigo-600 to-pink-500 text-white px-5 py-2 rounded-2xl shadow-lg hover:shadow-pink-400 hover:scale-105 transition transform"
+        
+        <nav className="hidden md:flex items-center space-x-8">
+          <a href="#explore" className="text-gray-600 hover:text-purple-600 transition-colors">Explore</a>
+          <a href="#create" className="text-gray-600 hover:text-purple-600 transition-colors">Create</a>
+          <a href="#about" className="text-gray-600 hover:text-purple-600 transition-colors">About</a>
+        </nav>
+        
+        <motion.button
+          onClick={onCreateClick}
+          className="gradient-bg text-white px-6 py-2 rounded-full font-medium hover:shadow-lg transition-all duration-300"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
         >
           Start a Campaign
-        </button>
-      </nav>
-    </header>
+        </motion.button>
+      </div>
+    </motion.header>
   )
 }
+
+export default Header

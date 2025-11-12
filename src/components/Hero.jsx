@@ -1,27 +1,54 @@
-import React from 'react'
+import { motion } from 'framer-motion'
 
-export default function Hero({ onCreate, onExplore }) {
+const Hero = ({ onCreateClick }) => {
   return (
-    <section className="relative bg-gradient-to-r from-indigo-400 via-pink-300 to-indigo-400 text-white py-24 px-6 flex flex-col items-center justify-center text-center overflow-hidden">
-      <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1529338296731-cfbf80e2f33a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80')] bg-cover bg-center opacity-20"></div>
-      <div className="relative z-10 max-w-4xl">
-        <h2 className="text-4xl md:text-6xl font-extrabold mb-6">Support projects that inspire change.</h2>
-        <p className="text-lg md:text-xl mb-10 max-w-xl mx-auto">Join a community that empowers innovators and creators to bring their ideas to life.</p>
-        <div className="space-x-4">
-          <button
-            onClick={onCreate}
-            className="bg-white text-indigo-600 font-semibold px-8 py-3 rounded-2xl shadow-lg hover:shadow-indigo-400 hover:scale-105 transition transform"
+    <section className="hero-bg py-20 px-4">
+      <div className="max-w-4xl mx-auto text-center">
+        <motion.h1 
+          className="text-5xl md:text-6xl font-bold text-gray-800 mb-6"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+        >
+          Support projects that{' '}
+          <span className="gradient-text">inspire change</span>
+        </motion.h1>
+        
+        <motion.p 
+          className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+        >
+          Join thousands of backers funding innovative ideas, creative projects, and meaningful causes that make a difference in the world.
+        </motion.p>
+        
+        <motion.div 
+          className="flex flex-col sm:flex-row gap-4 justify-center items-center"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+        >
+          <motion.button
+            onClick={onCreateClick}
+            className="gradient-bg text-white px-8 py-4 rounded-2xl font-semibold text-lg hover:shadow-xl transition-all duration-300"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
           >
             Start a Campaign
-          </button>
-          <button
-            onClick={onExplore}
-            className="border border-white text-white font-semibold px-8 py-3 rounded-2xl hover:bg-white hover:text-indigo-600 transition"
+          </motion.button>
+          
+          <motion.button
+            className="border-2 border-purple-500 text-purple-600 px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-purple-50 transition-all duration-300"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
           >
-            Explore
-          </button>
-        </div>
+            Explore Projects
+          </motion.button>
+        </motion.div>
       </div>
     </section>
   )
 }
+
+export default Hero
